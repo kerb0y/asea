@@ -100,7 +100,7 @@ def _findings_section(findings: list) -> str:
     if not findings:
         return ""
     rows = "".join(
-        f"<tr><td>{_e(f.get('rule_id'))}</td><td>{_e(f.get('severity'))}</td>"
+        f"<tr><td>{_e(f.get('rule_id') or f.get('rule'))}</td><td>{_e(f.get('severity'))}</td>"
         f"<td><code>{_e(f.get('file'))}:{_e(f.get('line'))}</code></td>"
         f"<td>{_e(f.get('message'))}</td><td>{_e(f.get('status', 'potential'))}</td></tr>"
         for f in findings)

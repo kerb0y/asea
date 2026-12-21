@@ -458,3 +458,28 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page)
         self.assertIn("Experiment summary", page)
         self.assertIn('class="dl add"', page)
+
+
+class CliTests(unittest.TestCase):
+    def test_cli_end_to_end_and_apply_guard(self):
+        import shutil, subprocess, sys, tempfile
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            shutil.copytree(root / "demo-fixture", repo)
+            issue = ("apply_discount returns the wrong price. A 10 percent "
+                     "discount on 200 should return 180.")
+            base = [sys.executable, str(root / "asea_cli.py"), str(repo),
+                    "--issue", issue, "--config", "B4", "--broken-first",
+                    "--static", "--dashboard", "--out", str(Path(tmp) / "out")]
+            proc = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("status=verified", proc.stdout)
+            self.assertTrue((Path(tmp) / "out" / "dashboard.html").exists())
+            # original untouched without --apply
+            self.assertIn("return price - percent\n",
+                          (repo / "pricing" / "core.py").read_text())
+            # --apply without approval is refused
+            proc = subprocess.run(base + ["--apply"], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2)
