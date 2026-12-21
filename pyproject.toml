@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asea"
+version = "0.1.0"
+description = "Autonomous Software Engineering Agent: verified issue-driven bug repair for Python repositories"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "kerb0y" }]
+keywords = ["bug-repair", "code-retrieval", "llm-agent", "verification", "swe-bench"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["asea"]
