@@ -513,3 +513,22 @@ class StorageTests(unittest.TestCase):
             s = summary(conn)
             self.assertEqual(s["runs"][0]["n"], 1)
             self.assertEqual(s["audit_labels"][0]["label"], "correct")
+
+
+class StorageDashboardAuditTests(unittest.TestCase):
+    def test_dashboard_from_db_and_audit_csv_roundtrip(self):
+        import tempfile
+        from pathlib import Path
+        from asea.dashboard import render_dashboard
+        from asea.storage import (all_runs, connect, export_audit_csv,
+                                  import_audit_csv, store_audit_label, store_run)
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = connect(Path(tmp) / "a.db")
+            store_run(conn, {"config": "B3", "status": "verified", "issue": "x",
+                             "attempts": [], "llm_calls": []})
+            self.assertIn("Run B3", render_dashboard(all_runs(conn)))
+            store_audit_label(conn, "i1", "diff", "r1", "uncertain", "cek lagi")
+            csv_path = Path(tmp) / "audit.csv"
+            self.assertEqual(export_audit_csv(conn, csv_path), 1)
+            conn2 = connect(Path(tmp) / "b.db")
+            self.assertEqual(import_audit_csv(conn2, csv_path), 1)

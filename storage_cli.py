@@ -15,7 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from asea.storage import connect, get_run, list_runs, store_run, summary
+from asea.dashboard import render_dashboard
+from asea.storage import (all_runs, connect, export_audit_csv, get_run,
+                          import_audit_csv, list_runs, store_run, summary)
 
 
 def main() -> int:
@@ -26,6 +28,12 @@ def main() -> int:
     sub.add_parser("summary")
     imp = sub.add_parser("import")
     imp.add_argument("reports", nargs="+")
+    dash = sub.add_parser("dashboard")
+    dash.add_argument("--out", default="dashboard.html")
+    exp = sub.add_parser("audit-export")
+    exp.add_argument("path")
+    impa = sub.add_parser("audit-import")
+    impa.add_argument("path")
     show = sub.add_parser("show")
     show.add_argument("run_id")
     args = parser.parse_args()
@@ -41,6 +49,14 @@ def main() -> int:
         for path in args.reports:
             report = json.loads(Path(path).read_text(encoding="utf-8"))
             print(f"{path} -> run {store_run(conn, report)}")
+    elif args.command == "dashboard":
+        runs = all_runs(conn)
+        Path(args.out).write_text(render_dashboard(runs), encoding="utf-8")
+        print(f"dashboard {len(runs)} run ditulis ke {args.out}")
+    elif args.command == "audit-export":
+        print(f"{export_audit_csv(conn, args.path)} label diekspor ke {args.path}")
+    elif args.command == "audit-import":
+        print(f"{import_audit_csv(conn, args.path)} label diimpor dari {args.path}")
     elif args.command == "show":
         report = get_run(conn, args.run_id)
         if report is None:

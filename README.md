@@ -61,4 +61,6 @@ Mock LLM mengenal fixture demo dan membuktikan mekanika pipeline, bukan kemampua
 
 ## Status proyek
 
-Proyek portofolio, dikembangkan aktif tanpa biaya. Langkah berikutnya adalah retrieval embedding di balik interface B1 yang sudah ada. CLI end-to-end (`asea_cli.py`) menjalankan pipeline pada repository lokal dengan mock LLM tanpa biaya, menulis laporan JSON dan Markdown, static analysis, dan dashboard, dan hanya menerapkan patch ke repository asli bila status verified serta flag --apply --i-approve diberikan eksplisit. Dashboard statis (`build_dashboard.py`) menampilkan run, ranked symbol, bukti root cause, diff, attempt, ringkasan eksperimen, dan temuan static analysis ke dalam satu halaman HTML mandiri.
+Proyek portofolio, dikembangkan aktif tanpa biaya. Langkah berikutnya adalah retrieval embedding di balik interface B1 yang sudah ada. CLI end-to-end (`asea_cli.py`) menjalankan pipeline pada repository lokal dengan mock LLM tanpa biaya, menulis laporan JSON dan Markdown, static analysis, dan dashboard, dan hanya menerapkan patch ke repository asli bila status verified serta flag --apply --i-approve diberikan eksplisit. Dashboard statis (`build_dashboard.py`, atau `storage_cli.py dashboard` dari SQLite) menampilkan run, ranked symbol, bukti root cause, diff, attempt, ringkasan eksperimen, dan temuan static analysis ke dalam satu halaman HTML mandiri.
+
+Catatan keputusan pengembangan, termasuk uji varian retrieval structural dan alasan embedding ditunda, ada di [docs/catatan-pengembangan.md](docs/catatan-pengembangan.md).

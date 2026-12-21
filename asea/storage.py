@@ -131,3 +131,39 @@ def store_audit_label(conn: sqlite3.Connection, instance_id: str, diff: str,
          datetime.now(timezone.utc).isoformat()))
     conn.commit()
     return diff_hash
+
+
+def all_runs(conn: sqlite3.Connection, limit: int = 50) -> list:
+    rows = conn.execute(
+        "SELECT report_json FROM runs ORDER BY created_at DESC LIMIT ?",
+        (limit,)).fetchall()
+    return [json.loads(r["report_json"]) for r in rows]
+
+
+def export_audit_csv(conn: sqlite3.Connection, path) -> int:
+    import csv
+    rows = conn.execute(
+        "SELECT instance_id, diff_hash, reviewer, label, note, created_at "
+        "FROM audit_labels ORDER BY instance_id, reviewer").fetchall()
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["instance_id", "diff_hash", "reviewer", "label",
+                         "note", "created_at"])
+        for row in rows:
+            writer.writerow([row[k] for k in row.keys()])
+    return len(rows)
+
+
+def import_audit_csv(conn: sqlite3.Connection, path) -> int:
+    import csv
+    count = 0
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            conn.execute(
+                "INSERT OR REPLACE INTO audit_labels VALUES (?,?,?,?,?,?)",
+                (row["instance_id"], row["diff_hash"], row["reviewer"],
+                 row["label"], row.get("note", ""),
+                 row.get("created_at") or datetime.now(timezone.utc).isoformat()))
+            count += 1
+    conn.commit()
+    return count
