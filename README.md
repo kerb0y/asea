@@ -49,7 +49,7 @@ Demo-nya memperbaiki fixture pricing yang buggy. B3 terverifikasi dalam satu att
 
 ## Isi repository
 
-Repository intelligence dengan pengindeksan symbol AST dan call edge berbasis nama. Retrieval hybrid dengan penganggaran token yang konservatif. Template prompt berversi yang dibekukan dengan hash, lengkap dengan instruksi untrusted input. Adapter Anthropic, OpenAI, dan Gemini dengan budget guard worst-case, kebijakan retry, dan metadata panggilan yang lengkap. Record eksperimen, paired bootstrap, McNemar exact, Wilcoxon signed-rank, koreksi Holm, Cohen kappa, dan pembuatan laporan. Job grading berkelompok dengan checkpoint resume dan stop guard sumber daya. Deduplikasi audit patch manual dan lembar label. Static analysis dan pemeriksaan keamanan yang setiap temuannya tetap berlabel potential sampai eksekusi membuktikannya.
+Repository intelligence dengan pengindeksan symbol AST dan call edge berbasis nama. Retrieval hybrid dengan penganggaran token yang konservatif. Template prompt berversi yang dibekukan dengan hash, lengkap dengan instruksi untrusted input. Adapter Anthropic, OpenAI, dan Gemini dengan budget guard worst-case, kebijakan retry, dan metadata panggilan yang lengkap. Record eksperimen, paired bootstrap, McNemar exact, Wilcoxon signed-rank, koreksi Holm, Cohen kappa, dan pembuatan laporan. Job grading berkelompok dengan checkpoint resume dan stop guard sumber daya. Deduplikasi audit patch manual dan lembar label. SQLite storage (`asea/storage.py`, `storage_cli.py`) untuk run, attempt, panggilan LLM, dan label audit, terhubung ke CLI lewat flag --db. Static analysis dan pemeriksaan keamanan yang setiap temuannya tetap berlabel potential sampai eksekusi membuktikannya.
 
 ## Aturan keamanan dan kejujuran
 

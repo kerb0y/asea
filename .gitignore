@@ -6,3 +6,4 @@ demo-output/
 build/
 dist/
 .env
+*.db

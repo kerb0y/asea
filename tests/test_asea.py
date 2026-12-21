@@ -483,3 +483,33 @@ class CliTests(unittest.TestCase):
             # --apply without approval is refused
             proc = subprocess.run(base + ["--apply"], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 2)
+
+
+class StorageTests(unittest.TestCase):
+    def test_store_list_summary_and_audit(self):
+        import tempfile
+        from pathlib import Path
+        from asea.storage import (connect, get_run, list_runs, store_audit_label,
+                                  store_run, summary)
+        report = {"config": "B4", "status": "verified", "issue": "x",
+                  "duration_s": 0.2, "context_tokens_approx": 100,
+                  "token_budget": 24000, "original_repo_hash_before": "a",
+                  "original_repo_hash_after": "a",
+                  "attempts": [{"attempt": 1, "diff": "-a\n+b", "patch_valid": True,
+                                "patch_applied": True, "failure_class": None,
+                                "tests": {"passed": 3, "total": 3}}],
+                  "llm_calls": [{"provider": "mock", "model": "m",
+                                 "operation": "root_cause",
+                                 "input_tokens_approx": 10,
+                                 "output_tokens_approx": 5,
+                                 "latency_s": 0.01, "cost_usd": 0.0}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = connect(Path(tmp) / "asea.db")
+            rid = store_run(conn, report)
+            self.assertEqual(store_run(conn, report), rid)  # idempotent
+            self.assertEqual(len(list_runs(conn)), 1)
+            self.assertEqual(get_run(conn, rid)["status"], "verified")
+            store_audit_label(conn, "inst-1", "-a\n+b", "reviewer-1", "correct")
+            s = summary(conn)
+            self.assertEqual(s["runs"][0]["n"], 1)
+            self.assertEqual(s["audit_labels"][0]["label"], "correct")

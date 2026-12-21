@@ -41,6 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--broken-first", action="store_true",
                    help="mock menghasilkan patch salah dulu (khusus demo B4)")
     p.add_argument("--static", action="store_true", help="sertakan static analysis")
+    p.add_argument("--db", help="simpan run ke SQLite database ini")
     p.add_argument("--dashboard", action="store_true", help="tulis dashboard.html")
     p.add_argument("--apply", action="store_true",
                    help="terapkan patch terverifikasi ke repository asli")
@@ -79,6 +80,10 @@ def main(argv=None) -> int:
         (out / "dashboard.html").write_text(
             render_dashboard([report], None, findings), encoding="utf-8")
 
+    if args.db:
+        from asea.storage import connect, store_run
+        rid = store_run(connect(args.db), report)
+        print(f"tersimpan di {args.db} sebagai run {rid}")
     print(f"status={report['status']} config={report['config']} "
           f"attempts={len(report['attempts'])} laporan={paths['markdown']}")
     if findings:
