@@ -41,6 +41,7 @@ python3 run_demo.py
 python3 -m unittest discover -s tests
 python3 scan_static.py asea
 python3 run_pilot.py
+python3 build_dashboard.py demo-output/demo-b3.json demo-output/demo-b4.json --experiment demo-output/mock-experiment/experiment_results.json --out demo-output/dashboard.html
 ```
 
 The demo repairs a buggy pricing fixture. B3 verifies in one attempt, and B4 with a deliberately wrong first mock patch verifies after one revision. The pilot runner is dry-run by default and prints a cost plan without calling any API.
@@ -59,4 +60,4 @@ The mock LLM knows the demo fixture and proves pipeline mechanics, not repair ca
 
 ## Project status
 
-Portfolio project, actively developed at no cost. Next steps are a local CLI for arbitrary repositories, a dashboard for runs and diffs, and embedding retrieval behind the existing B1 interface.
+Portfolio project, actively developed at no cost. Next steps are a local CLI for arbitrary repositories and embedding retrieval behind the existing B1 interface. A static dashboard (`build_dashboard.py`) renders runs, ranked symbols, root-cause evidence, diffs, attempts, experiment summaries, and static findings into one self-contained HTML page.

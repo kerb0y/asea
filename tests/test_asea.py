@@ -436,3 +436,25 @@ class StaticAnalysisTests(unittest.TestCase):
         from asea.static_analysis import analyze_source
         findings = analyze_source("eval('1')\n", "x.py")
         self.assertEqual(findings[0]["evidence_label"], "potential")
+
+
+class DashboardTests(unittest.TestCase):
+    def test_dashboard_escapes_and_renders(self):
+        from asea.dashboard import render_dashboard
+        run = {
+            "config": "B4", "status": "verified", "states": ["imported", "verified"],
+            "issue": "<script>alert(1)</script>",
+            "ranked_symbols": [{"symbol_id": "a.py:f", "kind": "function", "score": 0.5,
+                                "score_components": {"semantic": 0.5}}],
+            "root_cause": {"hypothesis": "h", "evidence": [], "uncertainty": "low"},
+            "attempts": [{"attempt": 1, "diff": "-old\n+new", "patch_applied": True,
+                          "failure_class": None, "tests": {"passed": 3, "total": 3}}],
+            "context_tokens_approx": 100, "token_budget": 24000, "duration_s": 0.1,
+            "original_repo_hash_before": "x", "original_repo_hash_after": "x",
+        }
+        page = render_dashboard([run], {"summary": {"B4": {"n": 1, "resolved": 1,
+                                "resolved_rate": 1.0}}}, [])
+        self.assertNotIn("<script>alert(1)</script>", page)
+        self.assertIn("&lt;script&gt;", page)
+        self.assertIn("Experiment summary", page)
+        self.assertIn('class="dl add"', page)
